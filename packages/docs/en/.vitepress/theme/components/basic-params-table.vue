@@ -364,7 +364,7 @@ pinyin('你好'); // 'nǐ hǎo'`,
 pinyin('你好', { toneSandhi: false }); // 'nǐ hǎo'`,
       },
       {
-        value: "{ yi, bu, thirdTone } <code>3.21.0+</code>",
+        value: "{ yi, bu, thirdTone } <code>3.29.5+</code>",
         desc: "control each rule. yi/bu default to true, thirdTone defaults to false",
         example: `pinyin('一把', { toneSandhi: { yi: false } }); // 'yī bǎ'
 pinyin('不是', { toneSandhi: { bu: false } }); // 'bù shì'
