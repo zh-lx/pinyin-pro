@@ -72,6 +72,12 @@ const DICT2: { [prop: string]: string } = {
   行长: 'háng zhǎng',
   行距: 'háng jù',
   换行: 'huàn háng',
+  多行: 'duō háng',
+  逐行: 'zhú háng',
+  空行: 'kōng háng',
+  重构: 'chóng gòu',
+  重写: 'chóng xiě',
+  重启: 'chóng qǐ',
   行会: 'háng huì',
   行辈: 'háng bèi',
   行道: 'háng dào', // https://baike.baidu.com/item/%E8%A1%8C%E9%81%93/1647631
