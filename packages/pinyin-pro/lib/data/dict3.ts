@@ -2,6 +2,8 @@ import { Probability, Priority } from '@/common/constant';
 import type { Pattern } from  '../common/segmentit';
 const DICT3: { [prop: string]: string } = {
   为什么: 'wèi shén me',
+  命令行: 'mìng lìng háng',
+  代码行: 'dài mǎ háng',
   实际上: 'shí jì shang',
   检察长: 'jiǎn chá zhǎng',
   干什么: 'gàn shén me',
