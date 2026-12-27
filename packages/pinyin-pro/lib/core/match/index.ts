@@ -299,16 +299,15 @@ const matchAboveStart = (
           }
         }
 
-        // 匹配当前汉字的完整拼音
-        const completeMatch = muls.find(
-          (py: string) => pinyin.startsWith(py, j - 1)
-        );
-        if (completeMatch) {
-          const matches = appendMatchPath(previous, i - 1);
-          const endIndex = j - 1 + completeMatch.length;
+        // 一个读音可能是另一个的前缀（如“亲”的 qin 和 qing），需保留每个匹配终点
+        for (const py of muls) {
+          if (!py || !pinyin.startsWith(py, j - 1)) {
+            continue;
+          }
+          const endIndex = j - 1 + py.length;
           // 记录最长的可匹配下标数组
-          if (matches.length > (current[endIndex]?.length ?? -1)) {
-            current[endIndex] = matches;
+          if (previous.length + 1 > (current[endIndex]?.length ?? -1)) {
+            current[endIndex] = appendMatchPath(previous, i - 1);
           }
         }
       }

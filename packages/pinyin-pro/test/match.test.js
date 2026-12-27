@@ -2,6 +2,19 @@ import { match, customPinyin, clearCustomDict } from "../lib/index";
 import { expect, describe, it } from "vitest";
 
 describe("match", () => {
+  it("[match]keeps both full readings when one prefixes the other", () => {
+    expect(match("亲哥", "qinge")).to.deep.equal([0, 1]);
+    expect(match("亲家", "qingjia")).to.deep.equal([0, 1]);
+  });
+
+  it("[match]keeps original indices after a longer reading", () => {
+    expect(match("📄A-出差 单2", "a-chuchaidan2", {
+      precision: "every",
+      lastPrecision: "every",
+      continuous: true,
+    })).to.deep.equal([2, 3, 4, 5, 7, 8]);
+  });
+
   it("[match]keeps the longest path across shared prefixes", () => {
     expect(match("哈啊哈", "haha", {
       precision: "start",
