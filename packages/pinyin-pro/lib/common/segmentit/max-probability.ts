@@ -73,11 +73,19 @@ export function maxProbability(patterns: MatchPattern[], length: number) {
     // dp[i]
     const iDP = {
       probability: Probability.Unknown * suffixDP.probability,
-      decimal: 0,
+      decimal: suffixDP.decimal,
       nextIndex,
     };
     checkDecimal(iDP);
-    dp[i] = getMaxProbability(dp[i], iDP);
+    // Keep a matched phrase at i when an unknown-char fallback only wins due to float rounding.
+    if (
+      !dp[i] ||
+      iDP.decimal < dp[i].decimal ||
+      (iDP.decimal === dp[i].decimal &&
+        iDP.probability > dp[i].probability * (1 + 1e-12))
+    ) {
+      dp[i] = iDP;
+    }
   }
 
   const result: MatchPattern[] = [];

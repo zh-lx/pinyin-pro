@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { maxProbability } from '../lib/common/segmentit/max-probability';
 import { Priority } from '../lib/common/constant';
+import { pinyin } from '../lib/index';
 
 const createPattern = (
   zh,
@@ -84,5 +85,41 @@ describe('maxProbability', () => {
         1,
       ),
     ).toEqual(['甲']);
+  });
+
+  it('propagates suffix decimal across unknown characters', () => {
+    expect(
+      getPatternNames(
+        [createPattern('甲乙', 0, 2, 2e-8)],
+        26,
+      ),
+    ).toEqual(['甲乙']);
+
+    expect(
+      getPatternNames(
+        [
+          createPattern('甲乙丙', 0, 3, 0.9),
+          createPattern('丙丁', 2, 2, 1, Priority.Custom),
+        ],
+        4,
+      ),
+    ).toEqual(['丙丁']);
+
+    const repeatedMatches = maxProbability(
+      [
+        createPattern('甲甲', 0, 2, 3, Priority.Custom),
+        createPattern('甲甲', 1, 2, 3, Priority.Custom),
+        createPattern('乙丙', 3, 2, 4.55e-10),
+        createPattern('丁', 5, 1, 7.96991e-7),
+      ],
+      6,
+    );
+    expect(repeatedMatches.map(({ zh, index }) => ({ zh, index }))).toEqual([
+      { zh: '甲甲', index: 0 },
+      { zh: '乙丙', index: 3 },
+      { zh: '丁', index: 5 },
+    ]);
+
+    expect(pinyin(`银行${'x'.repeat(23)}`).startsWith('yín háng ')).toBe(true);
   });
 });
