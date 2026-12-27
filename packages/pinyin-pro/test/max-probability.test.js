@@ -105,6 +105,16 @@ describe('maxProbability', () => {
       ),
     ).toEqual(['丙丁']);
 
+    expect(
+      getPatternNames(
+        [
+          createPattern('甲乙丙', 0, 3, 0.9),
+          createPattern('丙丁', 2, 2, 1, Priority.Surname),
+        ],
+        4,
+      ),
+    ).toEqual(['丙丁']);
+
     const repeatedMatches = maxProbability(
       [
         createPattern('甲甲', 0, 2, 3, Priority.Custom),
@@ -119,6 +129,31 @@ describe('maxProbability', () => {
       { zh: '乙丙', index: 3 },
       { zh: '丁', index: 5 },
     ]);
+
+    const rolloverRepeatedMatches = maxProbability(
+      [
+        createPattern('甲甲', 0, 2, 3, Priority.Custom),
+        createPattern('甲甲', 1, 2, 3, Priority.Custom),
+        createPattern('乙', 3, 1, 0.102),
+      ],
+      27,
+    );
+    expect(rolloverRepeatedMatches.map(({ index }) => index)).toEqual([0, 3]);
+
+    expect(
+      getPatternNames(
+        [createPattern('甲乙', 0, 2, 1e-26 * (1 - 5e-13))],
+        2,
+      ),
+    ).toEqual([]);
+
+    expect(
+      getPatternNames([createPattern('甲', 0, 1, 1e-160)], 1),
+    ).toEqual([]);
+
+    expect(
+      getPatternNames([createPattern('甲', 0, 1, 0)], 1),
+    ).toEqual([]);
 
     expect(pinyin(`银行${'x'.repeat(23)}`).startsWith('yín háng ')).toBe(true);
   });

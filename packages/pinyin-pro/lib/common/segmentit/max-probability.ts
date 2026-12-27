@@ -1,9 +1,13 @@
 import { MatchPattern } from ".";
 import { Probability, Priority } from "../constant";
 
+const SCALE_THRESHOLD = Math.pow(2, -500);
+const SCALE_FACTOR = Math.pow(2, 500);
+const FALLBACK_TIE_EPSILON = 8 * Number.EPSILON;
+
 type ProbabilityItem = {
   probability: number;
-  decimal: number; // 为防止小数溢出，decimal 标识 Math.pow(1e-300, decimal)
+  decimal: number; // 为防止小数溢出，decimal 标识 Math.pow(2, -500 * decimal)
   pattern?: MatchPattern;
   nextIndex: number;
 };
@@ -25,12 +29,28 @@ function getMaxProbability(
   }
 }
 
-// probability 小于 1e-300 时，为防止小数溢出需要进位
+// 使用 2 的幂在进入次正规数范围前缩放，避免乘法丢失精度并保持缩放本身零舍入误差
 function checkDecimal(prob: ProbabilityItem) {
-  if (prob.probability < 1e-300) {
-    prob.probability *= 1e300;
+  while (prob.probability > 0 && prob.probability < SCALE_THRESHOLD) {
+    prob.probability *= SCALE_FACTOR;
     prob.decimal += 1;
   }
+}
+
+// 兜底单字与已匹配词组并列时，忽略几个 ULP 的浮点乘法舍入误差以保持左对齐，同时保留真实词频差异
+function shouldUseFallback(
+  fallback: ProbabilityItem,
+  matched: ProbabilityItem,
+) {
+  const diff = matched.decimal - fallback.decimal;
+  if (Math.abs(diff) > 1) {
+    return diff > 0;
+  }
+  const fallbackProb =
+    diff === 1 ? fallback.probability * SCALE_FACTOR : fallback.probability;
+  const matchedProb =
+    diff === -1 ? matched.probability * SCALE_FACTOR : matched.probability;
+  return fallbackProb > matchedProb * (1 + FALLBACK_TIE_EPSILON);
 }
 
 function getPatternDecimal(pattern: MatchPattern) {
@@ -60,30 +80,26 @@ export function maxProbability(patterns: MatchPattern[], length: number) {
     const nextIndex = suffixDP.pattern ? i + 1 : suffixDP.nextIndex;
     while (pattern && pattern.index + pattern.length - 1 === i) {
       const startIndex = pattern.index;
-      const curDP = {
-        probability: pattern.probability * suffixDP.probability,
+      const curDP: ProbabilityItem = {
+        probability: pattern.probability,
         decimal: suffixDP.decimal + getPatternDecimal(pattern),
         pattern,
         nextIndex,
       };
       checkDecimal(curDP);
+      curDP.probability *= suffixDP.probability;
+      checkDecimal(curDP);
       dp[startIndex] = getMaxProbability(dp[startIndex], curDP);
       pattern = patterns[--patternIndex];
     }
     // dp[i]
-    const iDP = {
+    const iDP: ProbabilityItem = {
       probability: Probability.Unknown * suffixDP.probability,
       decimal: suffixDP.decimal,
       nextIndex,
     };
     checkDecimal(iDP);
-    // Keep a matched phrase at i when an unknown-char fallback only wins due to float rounding.
-    if (
-      !dp[i] ||
-      iDP.decimal < dp[i].decimal ||
-      (iDP.decimal === dp[i].decimal &&
-        iDP.probability > dp[i].probability * (1 + 1e-12))
-    ) {
+    if (!dp[i] || shouldUseFallback(iDP, dp[i])) {
       dp[i] = iDP;
     }
   }
