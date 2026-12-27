@@ -12,6 +12,47 @@ type ProbabilityItem = {
   nextIndex: number;
 };
 
+// 将正的有限概率统一归一化到 [2^-500, 1)，既避免乘法进入次正规数范围，又保证指数比较严格单调
+function normalizeProbability(prob: ProbabilityItem) {
+  if (prob.probability <= 0 || !Number.isFinite(prob.probability)) {
+    return;
+  }
+  while (prob.probability < SCALE_THRESHOLD) {
+    prob.probability *= SCALE_FACTOR;
+    prob.decimal += 1;
+  }
+  while (prob.probability >= 1) {
+    prob.probability *= SCALE_THRESHOLD;
+    prob.decimal -= 1;
+  }
+}
+
+// 统一比较 candidate 是否严格优于 current（两者均满足零概率或 [2^-500, 1) 归一化不变量）
+function isHigherProbability(
+  candidate: ProbabilityItem,
+  current: ProbabilityItem,
+  tieEpsilon = 0,
+) {
+  if (candidate.probability <= 0) {
+    return false;
+  }
+  if (current.probability <= 0) {
+    return true;
+  }
+  const decimalDiff = current.decimal - candidate.decimal;
+  if (decimalDiff > 1) {
+    return true;
+  }
+  if (decimalDiff < 0) {
+    return false;
+  }
+  const candidateProb =
+    decimalDiff === 1
+      ? candidate.probability * SCALE_FACTOR
+      : candidate.probability;
+  return candidateProb > current.probability * (1 + tieEpsilon);
+}
+
 // 根据 probability 和 decimal 获取两个概率中最大的
 function getMaxProbability(
   a: ProbabilityItem | undefined,
@@ -20,37 +61,7 @@ function getMaxProbability(
   if (!a) {
     return b;
   }
-  if (a.decimal < b.decimal) {
-    return a;
-  } else if (a.decimal === b.decimal) {
-    return a.probability > b.probability ? a : b;
-  } else {
-    return b;
-  }
-}
-
-// 使用 2 的幂在进入次正规数范围前缩放，避免乘法丢失精度并保持缩放本身零舍入误差
-function checkDecimal(prob: ProbabilityItem) {
-  while (prob.probability > 0 && prob.probability < SCALE_THRESHOLD) {
-    prob.probability *= SCALE_FACTOR;
-    prob.decimal += 1;
-  }
-}
-
-// 兜底单字与已匹配词组并列时，忽略几个 ULP 的浮点乘法舍入误差以保持左对齐，同时保留真实词频差异
-function shouldUseFallback(
-  fallback: ProbabilityItem,
-  matched: ProbabilityItem,
-) {
-  const diff = matched.decimal - fallback.decimal;
-  if (Math.abs(diff) > 1) {
-    return diff > 0;
-  }
-  const fallbackProb =
-    diff === 1 ? fallback.probability * SCALE_FACTOR : fallback.probability;
-  const matchedProb =
-    diff === -1 ? matched.probability * SCALE_FACTOR : matched.probability;
-  return fallbackProb > matchedProb * (1 + FALLBACK_TIE_EPSILON);
+  return isHigherProbability(a, b) ? a : b;
 }
 
 function getPatternDecimal(pattern: MatchPattern) {
@@ -86,9 +97,9 @@ export function maxProbability(patterns: MatchPattern[], length: number) {
         pattern,
         nextIndex,
       };
-      checkDecimal(curDP);
+      normalizeProbability(curDP);
       curDP.probability *= suffixDP.probability;
-      checkDecimal(curDP);
+      normalizeProbability(curDP);
       dp[startIndex] = getMaxProbability(dp[startIndex], curDP);
       pattern = patterns[--patternIndex];
     }
@@ -98,8 +109,8 @@ export function maxProbability(patterns: MatchPattern[], length: number) {
       decimal: suffixDP.decimal,
       nextIndex,
     };
-    checkDecimal(iDP);
-    if (!dp[i] || shouldUseFallback(iDP, dp[i])) {
+    normalizeProbability(iDP);
+    if (!dp[i] || isHigherProbability(iDP, dp[i], FALLBACK_TIE_EPSILON)) {
       dp[i] = iDP;
     }
   }

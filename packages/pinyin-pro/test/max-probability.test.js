@@ -155,6 +155,35 @@ describe('maxProbability', () => {
       getPatternNames([createPattern('甲', 0, 1, 0)], 1),
     ).toEqual([]);
 
+    expect(
+      getPatternNames([createPattern('甲'.repeat(24), 0, 24, 0)], 24),
+    ).toEqual([]);
+
+    expect(
+      getPatternNames(
+        [
+          createPattern('甲', 0, 1, 0.5),
+          createPattern('甲乙', 0, 2, 0),
+        ],
+        2,
+      ),
+    ).toEqual(['甲']);
+
+    expect(
+      getPatternNames([createPattern('甲', 0, 1, Infinity)], 1),
+    ).toEqual(['甲']);
+
+    const threshold = Math.pow(2, -500);
+    const normalizedComparison = maxProbability(
+      [
+        createPattern('甲'.repeat(11), 0, 11, (1.1 * threshold) / 2e-13),
+        createPattern('甲'.repeat(12), 0, 12, 0.6 * threshold),
+        createPattern('丙', 12, 1, 2, Priority.Custom),
+      ],
+      13,
+    );
+    expect(normalizedComparison.map((p) => p.length)).toEqual([12, 1]);
+
     expect(pinyin(`银行${'x'.repeat(23)}`).startsWith('yín háng ')).toBe(true);
   });
 });

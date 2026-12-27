@@ -11,12 +11,12 @@
         </tr>
     </thead>
     <tbody>
-    <tr><td>pinyin</td><td>307.55 KB (gzip 135.00 KB)</td><td rowspan="7">318.35 KB (gzip 138.69 KB)</td></tr>
-    <tr><td>segment</td><td>306.30 KB (gzip 134.21 KB)</td></tr>
+    <tr><td>pinyin</td><td>307.62 KB (gzip 135.03 KB)</td><td rowspan="7">318.41 KB (gzip 138.72 KB)</td></tr>
+    <tr><td>segment</td><td>306.37 KB (gzip 134.24 KB)</td></tr>
     <tr><td>match</td><td>185.93 KB (gzip 80.99 KB)</td></tr>
     <tr><td>convert</td><td>1.78 KB (gzip 0.98 KB)</td></tr>
-    <tr><td>html</td><td>308.39 KB (gzip 135.29 KB)</td></tr>
+    <tr><td>html</td><td>308.46 KB (gzip 135.32 KB)</td></tr>
     <tr><td>polyphonic</td><td>180.75 KB (gzip 78.83 KB)</td></tr>
-    <tr><td>总体积</td><td>563.95 KB (gzip 158.92 KB)</td></tr>
+    <tr><td>总体积</td><td>564.17 KB (gzip 158.91 KB)</td></tr>
     </tbody>
 </table>
