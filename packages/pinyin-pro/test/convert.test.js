@@ -44,6 +44,13 @@ describe('convert', () => {
     ]);
   });
 
+  it('[convert]toneNone preserves words without a pinyin final', () => {
+    const input = 'foo2 bar2 beer3 foo2r dian3r er2';
+    expect(convert(input, { format: 'toneNone' })).to.equal(
+      'foo2 bar2 beer3 foo2r dianr er'
+    );
+  });
+
   it('[convert]array', () => {
     const result = convert(['pin1', 'yin1']);
     expect(result).to.deep.equal(['pīn', 'yīn']);
