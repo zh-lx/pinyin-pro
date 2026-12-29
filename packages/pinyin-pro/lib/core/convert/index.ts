@@ -123,8 +123,19 @@ function formatSymbolToNum(pinyin: string) {
   return `${getPinyinWithoutTone(pinyin)}${getNumOfTone(pinyin)}`;
 }
 
+// 只接受拼音韵母，避免把 foo2 等普通文本末尾的数字当成声调。
+// er 是独立音节，儿化的 r 则在声调数字之后（如 dian3r）。
+const numberedSyllable = new RegExp(
+  '^((?:[bpmfdtnlgkhjqxrwy]|[zcs]h?)?' +
+    '(?:a|ai|an|ang|ao|e|ei|en|eng|o|ong|ou|' +
+    'i|ia|ian|iang|iao|ie|in|ing|iong|iu|' +
+    'u|ua|uai|uan|uang|ue|ui|un|uo)' +
+    '|er|ê|[nl][üv]e?|h?(?:m|ng?))[0-4](r?)$',
+  'i'
+);
+
 function formatToneNone(pinyin: string) {
-  return getPinyinWithoutTone(pinyin);
+  return getPinyinWithoutTone(pinyin).replace(numberedSyllable, '$1$2');
 }
 
 export { convert };

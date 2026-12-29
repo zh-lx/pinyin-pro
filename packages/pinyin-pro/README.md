@@ -271,13 +271,13 @@ npm install pinyin-pro
         </tr>
     </thead>
     <tbody>
-    <tr><td>pinyin</td><td>307.03 KB (gzip 134.83 KB)</td><td rowspan="7">317.47 KB (gzip 138.33 KB)</td></tr>
-    <tr><td>segment</td><td>305.79 KB (gzip 134.04 KB)</td></tr>
-    <tr><td>match</td><td>185.67 KB (gzip 80.90 KB)</td></tr>
-    <tr><td>convert</td><td>1.78 KB (gzip 0.98 KB)</td></tr>
-    <tr><td>html</td><td>307.87 KB (gzip 135.13 KB)</td></tr>
+    <tr><td>pinyin</td><td>307.28 KB (gzip 134.89 KB)</td><td rowspan="7">318.29 KB (gzip 138.75 KB)</td></tr>
+    <tr><td>segment</td><td>306.03 KB (gzip 134.11 KB)</td></tr>
+    <tr><td>match</td><td>185.93 KB (gzip 80.99 KB)</td></tr>
+    <tr><td>convert</td><td>2.00 KB (gzip 1.13 KB)</td></tr>
+    <tr><td>html</td><td>308.11 KB (gzip 135.19 KB)</td></tr>
     <tr><td>polyphonic</td><td>180.75 KB (gzip 78.83 KB)</td></tr>
-    <tr><td>总体积</td><td>561.18 KB (gzip 158.13 KB)</td></tr>
+    <tr><td>总体积</td><td>563.50 KB (gzip 158.85 KB)</td></tr>
     </tbody>
 </table>
 

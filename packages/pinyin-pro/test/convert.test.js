@@ -27,6 +27,30 @@ describe('convert', () => {
     expect(result).to.be.equal('pin yin');
   });
 
+  it('[convert]toneNone removes numeric tones as well as tone marks', () => {
+    expect(convert('pin1 yin1', { format: 'toneNone' })).to.equal('pin yin');
+    expect(
+      convert('nǐ-hao3-ma0', { format: 'toneNone', separator: '-' })
+    ).to.equal('ni-hao-ma');
+  });
+
+  it('[convert]toneNone keeps erhua and unrelated numbers', () => {
+    const result = convert(
+      ['Dian3r', 'er2', 'lü4', 'nv3', 'm2', '2024', 'l2', 'web3', 'v2', 'ma5'],
+      { format: 'toneNone' }
+    );
+    expect(result).to.deep.equal([
+      'Dianr', 'er', 'lü', 'nv', 'm', '2024', 'l2', 'web3', 'v2', 'ma5',
+    ]);
+  });
+
+  it('[convert]toneNone preserves words without a pinyin final', () => {
+    const input = 'foo2 bar2 beer3 foo2r dian3r er2';
+    expect(convert(input, { format: 'toneNone' })).to.equal(
+      'foo2 bar2 beer3 foo2r dianr er'
+    );
+  });
+
   it('[convert]array', () => {
     const result = convert(['pin1', 'yin1']);
     expect(result).to.deep.equal(['pīn', 'yīn']);
