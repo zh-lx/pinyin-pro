@@ -123,8 +123,11 @@ function formatSymbolToNum(pinyin: string) {
   return `${getPinyinWithoutTone(pinyin)}${getNumOfTone(pinyin)}`;
 }
 
+// 声调数字应在音节末尾或儿化 r 前。v 仅在 nv、lv 等拼写中代表 ü，避免误改版本号 v2。
+const numberedSyllable = /^((?:[bpmfdtnlgkhjqxrwy]|[zcs]h?)?[aeiouüê]+(?:ng?|r)?|[nl]ve?|h?(?:m|ng?))[0-4](r?)$/i;
+
 function formatToneNone(pinyin: string) {
-  return getPinyinWithoutTone(pinyin);
+  return getPinyinWithoutTone(pinyin).replace(numberedSyllable, '$1$2');
 }
 
 export { convert };
