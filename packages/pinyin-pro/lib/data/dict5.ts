@@ -16,6 +16,7 @@ const DICT5: { [prop: string]: string } = {
   亚得里亚海: 'yà dé lǐ yà hǎi',
   眼不见为净: 'yǎn bú jiàn wéi jìng',
   竹筒倒豆子: 'zhú tǒng dào dòu zi',
+  新罕布什尔: 'xīn hǎn bù shí ěr',
 };
 export default DICT5;
 export const Pattern5: Pattern[] = Object.keys(DICT5).map((key) => ({
